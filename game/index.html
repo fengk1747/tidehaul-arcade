@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐货栈 · TIDEHAUL</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #07141d;
+    height: 100%;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #game-canvas {
+    width: 1200px;
+    height: 725px;
+    image-rendering: pixelated;
+    display: block;
+    background: #0f2e3d;
+  }
+  #selftest {
+    position: fixed;
+    left: 6px;
+    bottom: 4px;
+    color: #274b5e;
+    font: 11px monospace;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="game-canvas" width="960" height="580"></canvas>
+<div id="selftest"></div>
+<script src="source/pixel-shipyard.js"></script>
+<script src="source/harbor-audio.js"></script>
+<script src="source/harbor-rules.js"></script>
+<script src="source/draw-harbor.js"></script>
+<script src="source/helm-controls.js"></script>
+<script>
+  window.addEventListener('error', function (ev) {
+    var el = document.getElementById('selftest');
+    if (el) el.textContent = 'BOOT-ERR: ' + ev.message;
+  });
+  Tidehaul.boot();
+</script>
+</body>
+</html>
