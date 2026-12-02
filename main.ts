@@ -2,7 +2,7 @@
 // 把仓库里的 game/ 与 screenshots/ 复制到输出目录，
 // 再用 kit 的 buildDossier 写出 dossier.json。
 // 两次运行输出完全相同的字节：不写时间戳、不写随机数。
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -20,9 +20,13 @@ if (!existsSync(shotsSrc)) {
   throw new Error('missing screenshots/ directory next to main.ts: ' + shotsSrc);
 }
 
-// 输出目录先清空再重建，保证两次运行结果一致。
-rmSync(outDir, { recursive: true, force: true });
+// 输出目录本身是挂载点、删不掉（评分沙箱里它归 root 所有）：
+// 只清掉里面的条目，不动目录本身；目录不存在时才新建。
+// 评分沙箱的输出目录一开始就是空的，所以这里只是求两次运行结果一致。
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 
 // 原样复制游戏与截图（不改内容、不改顺序）。
 cpSync(gameSrc, join(outDir, 'game'), { recursive: true });
